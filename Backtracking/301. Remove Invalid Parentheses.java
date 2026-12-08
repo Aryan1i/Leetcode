@@ -28,66 +28,46 @@
 
 //Solution
 
+
 class Solution {
+    HashSet<String> set = new HashSet<>();
+    int maxL = 0;
     public List<String> removeInvalidParentheses(String s) {
-        Set<String> ans = new HashSet<>();
+        solve(0, 0, "", s);
+        List<String> ans = new ArrayList<>();
 
-        int left = 0;
-        int right = 0;
-
-        for (char ch : s.toCharArray()) {
-            if (ch == '(') {
-                left++;
-            } else if (ch == ')') {
-                if (left > 0) {
-                    left--;
-                } else {
-                    right++;
-                }
-            }
+        for(String ele : set){
+            ans.add(ele);
         }
 
-        backtrack(s, 0, left, right, 0, new StringBuilder(), ans);
-
-        return new ArrayList<>(ans);
+        return ans;
     }
 
-    private void backtrack(String s, int idx, int left, int right,
-                           int balance, StringBuilder curr, Set<String> ans) {
-
-        if (idx == s.length()) {
-            if (left == 0 && right == 0 && balance == 0) {
-                ans.add(curr.toString());
+    public void solve(int i, int c,String curr, String s){
+        if(c < 0) return;
+        if(i == s.length()){
+            if(c == 0){
+                if(curr.length() > maxL){
+                    maxL = curr.length();
+                    set.clear();
+                }
+                if(maxL == curr.length()){
+                    set.add(curr);
+                }
             }
             return;
         }
 
-        char ch = s.charAt(idx);
-
-        if (ch == '(') {
-            if (left > 0) {
-                backtrack(s, idx + 1, left - 1, right, balance, curr, ans);
+        if(s.charAt(i) == '(' || s.charAt(i) == ')'){
+            if(s.charAt(i) == '('){
+                solve(i + 1, c + 1, curr + '(' , s);
+            } else {
+                solve(i + 1, c - 1, curr + ')' , s);
             }
 
-            curr.append(ch);
-            backtrack(s, idx + 1, left, right, balance + 1, curr, ans);
-            curr.deleteCharAt(curr.length() - 1);
-
-        } else if (ch == ')') {
-            if (right > 0) {
-                backtrack(s, idx + 1, left, right - 1, balance, curr, ans);
-            }
-
-            if (balance > 0) {
-                curr.append(ch);
-                backtrack(s, idx + 1, left, right, balance - 1, curr, ans);
-                curr.deleteCharAt(curr.length() - 1);
-            }
-
+            solve(i + 1, c, curr, s);
         } else {
-            curr.append(ch);
-            backtrack(s, idx + 1, left, right, balance, curr, ans);
-            curr.deleteCharAt(curr.length() - 1);
-        }
+            solve(i + 1, c, curr += s.charAt(i) , s);
+        }  
     }
 }
